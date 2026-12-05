@@ -35,3 +35,24 @@ test_that("coloc.bf_bf is order invariant",{
     names(a) <- names(b) <- paste0("s",1:10)
     expect_equal(coloc.bf_bf(a,b), coloc.bf_bf(a,rev(b)))
 })
+
+
+test_that("coloc.susie preserves the no-shared-SNP result for pruned fits", {
+  fit <- function(cs, snps) {
+    lbf <- matrix(c(3, 1, 0, 0, 4, 0, 0, 1, 3), nrow=3, byrow=TRUE,
+                  dimnames=list(NULL, snps))
+    structure(list(sets=list(cs=as.list(cs), cs_index=cs), lbf_variable=lbf),
+              class="susie")
+  }
+
+  left <- fit(c(1, 3), c("s1", "s2", "s3"))
+  right <- fit(c(2, 3), c("s1", "s2", "s3"))
+  shared <- coloc.susie(left, right, trim_by_posterior=FALSE)
+  expect_identical(shared$summary$idx1, c(1, 3, 1, 3))
+  expect_identical(shared$summary$idx2, c(2, 2, 3, 3))
+
+  right <- fit(c(2, 3), c("s4", "s5", "s6"))
+  disjoint <- coloc.susie(left, right)
+  expect_s3_class(disjoint, "data.table")
+  expect_identical(disjoint$nsnps, NA)
+})
