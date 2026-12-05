@@ -51,8 +51,20 @@ test_that("coloc.susie preserves the no-shared-SNP result for pruned fits", {
   expect_identical(shared$summary$idx1, c(1, 3, 1, 3))
   expect_identical(shared$summary$idx2, c(2, 2, 3, 3))
 
+  single <- coloc.susie(fit(3, c("s1", "s2", "s3")),
+                        fit(2, c("s1", "s2", "s3")), trim_by_posterior=FALSE)
+  expect_identical(single$summary$idx1, 3)
+  expect_identical(single$summary$idx2, 2)
+
+  shared_bf <- coloc.susie_bf(left, c(s1=3, s2=1, s3=0), trim_by_posterior=FALSE)
+  expect_identical(shared_bf$summary$idx1, c(1, 3))
+
   right <- fit(c(2, 3), c("s4", "s5", "s6"))
   disjoint <- coloc.susie(left, right)
   expect_s3_class(disjoint, "data.table")
   expect_identical(disjoint$nsnps, NA)
+
+  disjoint_bf <- coloc.susie_bf(left, c(s4=3, s5=1, s6=0))
+  expect_s3_class(disjoint_bf, "data.table")
+  expect_identical(disjoint_bf$nsnps, NA)
 })
