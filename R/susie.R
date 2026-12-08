@@ -93,6 +93,9 @@ coloc.susie=function(dataset1, dataset2, back_calculate_lbf=FALSE, susie.args=li
   bf2=s2$lbf_variable[idx2,,drop=FALSE]
 
   ret=coloc.bf_bf(bf1,bf2, ...)
+  # With no shared SNPs, coloc.bf_bf returns a data.table without a summary.
+  if (is.data.table(ret))
+    return(ret)
   ## renumber index to match
   ret$summary[,idx1:=cs1$cs_index[idx1]]
   ret$summary[,idx2:=cs2$cs_index[idx2]]
@@ -142,6 +145,8 @@ coloc.susie_bf=function(dataset1,bf2, p1=1e-4, p2=1e-4, p12=5e-6, susie.args=lis
   bf1=s1$lbf_variable[idx1,,drop=FALSE][,setdiff(colnames(s1$lbf_variable),""),drop=FALSE]
 
   ret=coloc.bf_bf(bf1,bf2, ...)
+  if (is.data.table(ret))
+    return(ret)
   ## renumber index to match
   ret$summary[,idx1:=cs1$cs_index[idx1]]
   ret
